@@ -453,6 +453,139 @@
     .matrix-info p { font-size: 13.5px; color: var(--text-muted); line-height: 1.7; }
     .matrix-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 
+    /* Substance 3D Designer Section */
+    .sd-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .sd-card {
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .sd-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+      background: var(--bg-card-hover);
+    }
+    .sd-media {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #06080d;
+      overflow: hidden;
+    }
+    .sd-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .sd-card:hover .sd-media img { transform: scale(1.03); }
+    .sd-badge {
+      position: absolute;
+      top: 10px; left: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(6, 78, 59, 0.86);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+    .sd-zoom-hint {
+      position: absolute;
+      right: 10px; bottom: 10px;
+      font-size: 11px;
+      font-family: var(--mono);
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(8, 10, 15, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+    }
+    .sd-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+    .sd-title { font-size: 15.5px; font-weight: 700; color: #f8fafc; }
+    .sd-meta { font-family: var(--mono); font-size: 11px; color: #34d399; }
+    .sd-desc { font-size: 12.8px; color: var(--text-muted); line-height: 1.65; }
+    .sd-params { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); }
+    .sd-param-chip {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+    }
+
+    /* Fullscreen Lightbox for Substance Designer Graphs */
+    .lb-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 130;
+      background: rgba(3, 5, 9, 0.94);
+      backdrop-filter: blur(12px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lb-overlay.open { display: flex; }
+    .lb-wrap {
+      width: min(1420px, 100%);
+      max-height: 94vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .lb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .lb-top h3 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .lb-stage {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #05070b;
+      max-height: 74vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lb-stage img {
+      max-width: 100%;
+      max-height: 74vh;
+      object-fit: contain;
+      display: block;
+    }
+    .lb-caption {
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
     /* Modal Inspector */
     .modal-backdrop {
       position: fixed;
@@ -760,13 +893,13 @@
 
     @media (max-width: 1020px) {
       .hero-card, .modal-body, .matrix-box { grid-template-columns: 1fr; }
-      .grid { grid-template-columns: 1fr; }
+      .grid, .sd-grid { grid-template-columns: 1fr; }
       .hero-stats { grid-template-columns: repeat(2, 1fr); }
     }
 
     @media print {
       body { background: #fff; color: #111; }
-      .topbar, .filters, .card-play-hint, .nav-actions, .modal-backdrop, .reel-overlay { display: none !important; }
+      .topbar, .filters, .card-play-hint, .nav-actions, .modal-backdrop, .reel-overlay, .lb-overlay { display: none !important; }
       .hero-card, .card, .matrix-box { border: 1px solid #ddd; background: #fff; color: #111; break-inside: avoid; }
       .hero-bg, .hero-scrim { display: none; }
       .hero-desc, .card-desc, .stat-lbl, .matrix-info p { color: #333; }
@@ -787,6 +920,7 @@
         </div>
       </a>
       <div class="nav-actions">
+        <a href="#sd-textures" class="btn">SD 程序化贴图 (3)</a>
         <button id="toggleMotionBtn" class="btn btn-toggle active" title="开启或暂停作品卡片动态循环预览">
           <span>●</span> 动态预览：开启
         </button>
@@ -859,6 +993,16 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="section" id="sd-textures">
+      <div class="section-head">
+        <div class="section-title">
+          程序化特效贴图资产制作 <span class="en">ADOBE SUBSTANCE 3D DESIGNER · .SBSAR WORKFLOW</span>
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);">具备从底层程序化贴图绘制 → 参数化 .sbsar 封装 → UE5 Shader/Niagara 落地的全流程生产能力</div>
+      </div>
+      <div class="sd-grid" id="sdGrid"></div>
     </section>
   </main>
 
@@ -941,6 +1085,31 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Substance Designer Fullscreen Lightbox -->
+  <div class="lb-overlay" id="lbOverlay" role="dialog" aria-modal="true">
+    <div class="lb-wrap">
+      <div class="lb-top">
+        <h3><span class="idx-pill" id="lbIndex">SD-01</span> <span id="lbTitle"></span> <span class="sd-meta" id="lbRes"></span></h3>
+        <div class="modal-nav">
+          <a class="mini-btn" id="lbRawLink" target="_blank">↗ 查看原始大图</a>
+          <button class="icon-btn" id="lbPrev" title="上一张 (←)">‹</button>
+          <button class="icon-btn" id="lbNext" title="下一张 (→)">›</button>
+          <button class="icon-btn" id="lbClose" title="关闭 (Esc)">✕</button>
+        </div>
+      </div>
+      <div class="lb-stage">
+        <img id="lbImg" src="" alt="Substance 3D Designer Graph" />
+      </div>
+      <div class="lb-caption">
+        <div>
+          <div id="lbDesc"></div>
+          <div style="font-size:12px;color:#94a3b8;margin-top:4px;" id="lbUsage"></div>
+        </div>
+        <div class="sd-params" id="lbParams" style="border:none;padding:0;margin:0;"></div>
       </div>
     </div>
   </div>
@@ -1354,6 +1523,12 @@
 
     // Keyboard Shortcuts
     document.addEventListener("keydown", (e) => {
+      if (lbOpen) {
+        if (e.key === "Escape") closeLightbox();
+        else if (e.key === "ArrowRight") openLightbox((lbIdx + 1) % sdList.length);
+        else if (e.key === "ArrowLeft") openLightbox((lbIdx - 1 + sdList.length) % sdList.length);
+        return;
+      }
       if (reelOpen) {
         if (e.key === "Escape") closeReel();
         else if (e.key === "ArrowRight") startReelAt((reelIdx + 1) % items.length);
@@ -1369,9 +1544,66 @@
       else if (e.key === "]") document.getElementById("mNext").click();
     });
 
+    // Substance 3D Designer Section & Lightbox
+    const sdList = DATA.substanceTextures || [];
+    const sdGrid = document.getElementById("sdGrid");
+    let lbOpen = false;
+    let lbIdx = 0;
+    const lbOverlay = document.getElementById("lbOverlay");
+
+    function renderSD() {
+      sdGrid.innerHTML = sdList.map((sd, i) => `
+        <article class="sd-card" data-sd-idx="${i}">
+          <div class="sd-media">
+            <img src="${sd.image}" alt="${sd.title}" loading="lazy" />
+            <span class="sd-badge">${sd.index} · ${sd.graphName}</span>
+            <span class="sd-zoom-hint">点击放大检视节点图 ⤢</span>
+          </div>
+          <div class="sd-body">
+            <div class="sd-title">${sd.title}</div>
+            <div class="sd-meta">${sd.resolution}</div>
+            <p class="sd-desc">${sd.desc}</p>
+            <div class="sd-params">
+              ${sd.exposedParams.map(p => `<span class="sd-param-chip">暴露参数: ${p}</span>`).join("")}
+            </div>
+          </div>
+        </article>
+      `).join("");
+      sdGrid.querySelectorAll(".sd-card").forEach(el => {
+        el.addEventListener("click", () => openLightbox(Number(el.dataset.sdIdx)));
+      });
+    }
+
+    function openLightbox(idx) {
+      lbIdx = idx;
+      const sd = sdList[lbIdx];
+      if (!sd) return;
+      lbOpen = true;
+      document.getElementById("lbIndex").textContent = sd.index;
+      document.getElementById("lbTitle").textContent = `${sd.title} (${sd.graphName})`;
+      document.getElementById("lbRes").textContent = sd.resolution;
+      document.getElementById("lbImg").src = sd.image;
+      document.getElementById("lbRawLink").href = sd.image;
+      document.getElementById("lbDesc").textContent = sd.desc;
+      document.getElementById("lbUsage").textContent = "实战用途：" + sd.usage;
+      document.getElementById("lbParams").innerHTML = sd.exposedParams.map(p => `<span class="sd-param-chip">暴露参数: ${p}</span>`).join("");
+      lbOverlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+    function closeLightbox() {
+      lbOpen = false;
+      lbOverlay.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    document.getElementById("lbClose").addEventListener("click", closeLightbox);
+    lbOverlay.addEventListener("click", (e) => { if (e.target === lbOverlay) closeLightbox(); });
+    document.getElementById("lbPrev").addEventListener("click", () => openLightbox((lbIdx - 1 + sdList.length) % sdList.length));
+    document.getElementById("lbNext").addEventListener("click", () => openLightbox((lbIdx + 1) % sdList.length));
+
     // Init
     renderFilters();
     renderGrid();
+    renderSD();
     requestAnimationFrame(tickCards);
   </script>
 </body>

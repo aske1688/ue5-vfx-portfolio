@@ -495,5 +495,43 @@ window.VFX_PORTFOLIO = {
         "12 Sprite + 1 Mesh（气场护罩）混合写实架构"
       ]
     }
+  ],
+  substanceTextures: [
+    {
+      id: "sd_01_star_flare",
+      index: "SD-01",
+      graphName: "Substance_graph",
+      title: "程序化星芒与高光闪光生成器",
+      enTitle: "Procedural Star Flare & Glint Generator",
+      resolution: "2048 × 2048 · 16bpc Grayscale",
+      image: "assets/sd_textures/sd_01_star_flare.png",
+      exposedParams: ["光束 (整数)", "中心扭曲 (浮点)"],
+      usage: "用于打击闪光、魔法阵星芒、属性球核心高光与刀光残粒",
+      desc: "在 Substance 3D Designer 中从零搭建的程序化星芒/高光核心节点图，输出 16-bit 灰度图避免渐变断层，并打包为 .sbsar 资产暴露「光束数量」与「中心扭曲」参数，可在 UE5 或 Substance 中一键迭代多种星芒变体。"
+    },
+    {
+      id: "sd_02_energy_wave",
+      index: "SD-02",
+      graphName: "Substance_graph_1",
+      title: "程序化多层能量波 / 等离子电弧贴图",
+      enTitle: "Procedural Multi-Strand Plasma & Energy Wave",
+      resolution: "2048 × 2048 · 16bpc Grayscale",
+      image: "assets/sd_textures/sd_02_energy_wave.png",
+      exposedParams: ["线条移动 (浮点)"],
+      usage: "用于刀光流动、电球表面电弧、能量环与 UV 滚动 Shader 贴图",
+      desc: "由三条独立频率的波形与扭曲分支并行混合而成，呈现出主光带与细碎支流交织的高能电流质感；通过暴露「线条移动」浮点参数，支持无缝偏移生成多组不重复的特效流动纹理。"
+    },
+    {
+      id: "sd_03_lightning_bolt",
+      index: "SD-03",
+      graphName: "Substance_graph_2",
+      title: "程序化纵向分叉闪电条带生成器",
+      enTitle: "Procedural Vertical Branching Lightning Strip",
+      resolution: "512 × 2048 · 16bpc Grayscale (1:4)",
+      image: "assets/sd_textures/sd_03_lightning_bolt.png",
+      exposedParams: ["移动 (浮点)"],
+      usage: "用于天降雷柱、Ribbon 拖尾、闪电链与电击束流特效",
+      desc: "针对条带/雷柱特效专门设计的 1:4 窄长比例（512×2048）程序化闪电节点图，集成四路分叉支流与双通道输出（output / output_1），兼顾高清晰度与显存利用率，并打包为可复用 .sbsar 资产。"
+    }
   ]
 };

@@ -31,3 +31,11 @@
 | 08 | **元素属性球 · 碧水** | `Ns_属性水球` | 元素属性球系列 | 7 组 | [目录](assets/08_orb_water/) · [技术拆解](assets/08_orb_water/breakdown.md) |
 | 09 | **元素属性球 · 风格化雷电** | `Ns_属性电球` | 元素属性球系列 | 6 组 | [目录](assets/09_orb_electric_stylized/) · [技术拆解](assets/09_orb_electric_stylized/breakdown.md) |
 | 10 | **元素属性球 · 写实等离子电球** | `Ns_属性电球_真实风格` | 元素属性球系列 | 7 组 | [目录](assets/10_orb_electric_realistic/) · [技术拆解](assets/10_orb_electric_realistic/breakdown.md) |
+
+## 程序化特效贴图资产制作（Adobe Substance 3D Designer）
+
+| 编号 | 节点图名称 | 输出规格 | 暴露参数（`.sbsar`） | 截图文件 |
+| :--- | :--- | :--- | :--- | :--- |
+| **SD-01** | **程序化星芒与高光闪光生成器**（`Substance_graph`） | 2048 × 2048 · 16bpc | `光束 (整数)`、`中心扭曲 (浮点)` | [sd_01_star_flare.png](assets/sd_textures/sd_01_star_flare.png) |
+| **SD-02** | **程序化多层能量波 / 等离子电弧贴图**（`Substance_graph_1`） | 2048 × 2048 · 16bpc | `线条移动 (浮点)` | [sd_02_energy_wave.png](assets/sd_textures/sd_02_energy_wave.png) |
+| **SD-03** | **程序化纵向分叉闪电条带生成器**（`Substance_graph_2`） | 512 × 2048 · 16bpc (1:4) | `移动 (浮点)` | [sd_03_lightning_bolt.png](assets/sd_textures/sd_03_lightning_bolt.png) |
