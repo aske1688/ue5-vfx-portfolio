@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实时游戏特效作品集 · Real-Time VFX Portfolio (UE5 Niagara)</title>
+  <style>
+    :root {
+      --bg: #080a0f;
+      --bg-elev: #0f131c;
+      --bg-card: #121722;
+      --bg-card-hover: #171d2b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #eef2f8;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.22);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --mono: "JetBrains Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
+      --sans: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    body {
+      background:
+        radial-gradient(1200px 600px at 15% -5%, rgba(56, 189, 248, 0.09), transparent 60%),
+        radial-gradient(900px 500px at 85% 0%, rgba(168, 85, 247, 0.08), transparent 60%),
+        var(--bg);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      background: rgba(8, 10, 15, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.04em;
+      color: #fff;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+    }
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: 0.02em; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); font-family: var(--mono); letter-spacing: 0.08em; }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+      border-color: rgba(96, 165, 250, 0.5);
+      box-shadow: 0 4px 20px rgba(14, 165, 233, 0.3);
+    }
+    .btn-primary:hover { filter: brightness(1.1); box-shadow: 0 6px 26px rgba(14, 165, 233, 0.45); }
+    .btn-toggle.active {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      max-width: 1380px;
+      margin: 28px auto 0;
+      padding: 0 28px;
+    }
+    .hero-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #0b0e15;
+      min-height: 410px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      align-items: stretch;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: url("assets/01_lightning_slam/hero.png") center/cover no-repeat;
+      opacity: 0.28;
+      filter: saturate(1.15);
+      transform: scale(1.03);
+    }
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(95deg, rgba(8, 10, 15, 0.96) 0%, rgba(8, 10, 15, 0.84) 52%, rgba(8, 10, 15, 0.38) 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 44px 44px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: #7dd3fc;
+      text-transform: uppercase;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+    .hero h1 {
+      font-size: clamp(30px, 3.6vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, #e0f2fe, #7dd3fc, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      color: #cbd5e1;
+      font-size: 14.5px;
+      max-width: 580px;
+      line-height: 1.75;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .stat-box {
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: rgba(15, 19, 28, 0.78);
+      border: 1px solid var(--border);
+    }
+    .stat-val { font-family: var(--mono); font-size: 20px; font-weight: 800; color: #f8fafc; line-height: 1.2; }
+    .stat-lbl { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+
+    .hero-visual {
+      position: relative;
+      z-index: 2;
+      padding: 28px 28px 28px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+    .hero-preview-frame {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      aspect-ratio: 16 / 9;
+      background: #05070b;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+    }
+    .hero-preview-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-preview-caption {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 24px 16px 12px;
+      background: linear-gradient(transparent, rgba(5, 7, 11, 0.92));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 12px;
+    }
+    .hero-preview-caption strong { color: #fff; font-size: 13px; }
+    .hero-preview-caption span { color: #7dd3fc; font-family: var(--mono); font-size: 11px; }
+    .hero-sub-banner {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      background: rgba(15, 19, 28, 0.88);
+      align-items: center;
+    }
+    .hero-sub-banner img { width: 100%; height: 84px; object-fit: cover; display: block; }
+    .hero-sub-banner-text { padding: 10px 14px; }
+    .hero-sub-banner-text .t1 { font-size: 12.5px; font-weight: 700; color: #f1f5f9; }
+    .hero-sub-banner-text .t2 { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Filter Bar */
+    .section {
+      max-width: 1380px;
+      margin: 38px auto 0;
+      padding: 0 28px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .section-title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .section-title .en { font-family: var(--mono); font-size: 12px; color: var(--text-dim); font-weight: 500; letter-spacing: 0.08em; }
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+    .filter-pill:hover { color: var(--text); border-color: var(--border-strong); }
+    .filter-pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+    }
+    .filter-pill .cnt {
+      margin-left: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      opacity: 0.75;
+    }
+
+    /* Gallery Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+    .card {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--card-accent, rgba(56, 189, 248, 0.5));
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+      background: var(--bg-card-hover);
+    }
+    .card-media {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #05070b;
+      overflow: hidden;
+    }
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .card:hover .card-media img { transform: scale(1.02); }
+    .card-badges-top {
+      position: absolute;
+      top: 12px; left: 12px; right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .idx-pill {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: rgba(8, 10, 15, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+    .cat-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(8, 10, 15, 0.76);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+    .card-progress {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .card-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--card-accent, #38bdf8);
+      transition: width 0.1s linear;
+    }
+    .card-play-hint {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(8, 10, 15, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      font-family: var(--mono);
+      color: #cbd5e1;
+      opacity: 0.9;
+    }
+
+    .card-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .card-title { font-size: 17px; font-weight: 700; color: #f8fafc; line-height: 1.3; }
+    .card-asset {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--card-accent, #7dd3fc);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.65;
+    }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.045);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .card-foot {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
+    }
+    .card-cta { color: #7dd3fc; font-weight: 600; font-family: var(--sans); font-size: 12.5px; }
+
+    /* Orb Matrix Comparison Strip */
+    .matrix-box {
+      margin-top: 38px;
+      border-radius: 16px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+    }
+    .matrix-img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 240px; }
+    .matrix-info { padding: 28px 32px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+    .matrix-info h3 { font-size: 19px; font-weight: 700; }
+    .matrix-info p { font-size: 13.5px; color: var(--text-muted); line-height: 1.7; }
+    .matrix-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+    /* Modal Inspector */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 6, 10, 0.88);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(1320px, 100%);
+      max-height: 94vh;
+      overflow-y: auto;
+      background: #0d111a;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(13, 17, 26, 0.94);
+      backdrop-filter: blur(12px);
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .modal-title-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .modal-title-wrap h2 { font-size: 19px; font-weight: 700; }
+    .modal-nav { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.15s;
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .modal-body {
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+    }
+
+    /* Interactive Player */
+    .player-stage {
+      position: relative;
+      border-radius: 13px;
+      overflow: hidden;
+      background: #040609;
+      border: 1px solid var(--border-strong);
+      aspect-ratio: 16 / 9;
+    }
+    .player-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .player-hud {
+      position: absolute;
+      top: 12px; left: 12px; right: 12px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .hud-chip {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: rgba(5, 7, 11, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .player-controls {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .scrubber-row { display: flex; align-items: center; gap: 12px; }
+    .scrubber-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--modal-accent, #38bdf8);
+      cursor: pointer;
+      height: 6px;
+    }
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mini-btn {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .mini-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--border-strong); }
+    .mini-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+    }
+
+    /* Keyframe strip */
+    .kf-strip {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+    }
+    .kf-thumb {
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #070a0f;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .kf-thumb:hover, .kf-thumb.active {
+      border-color: var(--modal-accent, #38bdf8);
+      transform: translateY(-2px);
+    }
+    .kf-thumb img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+    .kf-thumb-lbl {
+      padding: 5px 8px;
+      font-size: 11px;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kf-thumb-lbl span { font-family: var(--mono); color: var(--text-dim); font-size: 10px; }
+
+    /* Tech Breakdown Panel */
+    .tech-col { display: flex; flex-direction: column; gap: 16px; }
+    .panel {
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .panel h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .panel h4 .sub { font-family: var(--mono); font-size: 11px; color: var(--text-dim); font-weight: 500; }
+    .panel p { font-size: 13px; color: #cbd5e1; line-height: 1.7; }
+    .hl-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .hl-list li {
+      font-size: 12.8px;
+      color: #cbd5e1;
+      padding-left: 14px;
+      position: relative;
+      line-height: 1.65;
+    }
+    .hl-list li::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 8px;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--modal-accent, #38bdf8);
+    }
+
+    .emitter-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .emitter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: #e2e8f0;
+    }
+    .sim-badge {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .sim-GPU { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .sim-CPU { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .rend-badge {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: #94a3b8;
+    }
+    .dep-list { font-family: var(--mono); font-size: 11.5px; color: #94a3b8; display: flex; flex-direction: column; gap: 5px; }
+    .dep-list div { padding: 4px 8px; background: rgba(255, 255, 255, 0.025); border-radius: 6px; }
+    .download-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+    /* Showreel Cinema Overlay */
+    .reel-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: #030407;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .reel-overlay.open { display: flex; }
+    .reel-stage {
+      position: relative;
+      width: min(1240px, 100%);
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #000;
+    }
+    .reel-stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .reel-lower {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 36px 28px 22px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.92));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .reel-lower h3 { font-size: 24px; font-weight: 800; }
+    .reel-lower p { font-size: 13px; color: #94a3b8; font-family: var(--mono); margin-top: 4px; }
+    .reel-bar {
+      width: min(1240px, 100%);
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .reel-dots { display: flex; gap: 6px; flex-wrap: wrap; }
+    .reel-dot {
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #94a3b8;
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .reel-dot.active { background: rgba(56, 189, 248, 0.25); border-color: #38bdf8; color: #fff; }
+
+    /* Footer */
+    footer {
+      max-width: 1380px;
+      margin: 56px auto 0;
+      padding: 28px 28px 44px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--text-dim);
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 1020px) {
+      .hero-card, .modal-body, .matrix-box { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media print {
+      body { background: #fff; color: #111; }
+      .topbar, .filters, .card-play-hint, .nav-actions, .modal-backdrop, .reel-overlay { display: none !important; }
+      .hero-card, .card, .matrix-box { border: 1px solid #ddd; background: #fff; color: #111; break-inside: avoid; }
+      .hero-bg, .hero-scrim { display: none; }
+      .hero-desc, .card-desc, .stat-lbl, .matrix-info p { color: #333; }
+      .stat-box { background: #f5f5f5; border: 1px solid #ddd; }
+      .stat-val, .card-title { color: #000; }
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <div class="brand-mark">FX</div>
+        <div>
+          <div class="brand-title">游戏特效作品集 · Real-Time VFX</div>
+          <div class="brand-sub">UNREAL ENGINE 5 · NIAGARA · SHADER &amp; MATERIAL</div>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <button id="toggleMotionBtn" class="btn btn-toggle active" title="开启或暂停作品卡片动态循环预览">
+          <span>●</span> 动态预览：开启
+        </button>
+        <button id="openReelBtn" class="btn btn-primary">▶ 影院轮播 Showreel</button>
+        <button onclick="window.print()" class="btn">导出 PDF / 打印</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-card">
+        <div class="hero-bg"></div>
+        <div class="hero-scrim"></div>
+        <div class="hero-content">
+          <div class="hero-eyebrow"><span class="pulse-dot"></span> UE5 REAL-TIME SHOWCASE · FOURARCANEPOWERS</div>
+          <h1>实时游戏特效作品集<br /><span>Niagara · Shader · 战斗演武</span></h1>
+          <p class="hero-desc" id="heroDesc"></p>
+          <div class="hero-stats" id="heroStats"></div>
+          <div class="nav-actions" style="margin-top:6px;">
+            <a href="#gallery" class="btn btn-primary">浏览全部 10 套特效</a>
+            <button id="openFeaturedBtn" class="btn">查看代表作：雷电重击拆解</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-preview-frame" id="heroFeaturedCard" title="点击进入逐帧拆解检视">
+            <img id="heroFeaturedImg" src="assets/01_lightning_slam/hero.png" alt="雷电重击代表作" />
+            <div class="hero-preview-caption">
+              <div>
+                <strong>01 · 雷电重击（角色战锤动作联动）</strong>
+                <div style="font-size:11px;color:#94a3b8;margin-top:2px;">AN_FX_Skill02_Attack_Montage × Ns_雷电</div>
+              </div>
+              <span>点击逐帧检视 →</span>
+            </div>
+          </div>
+          <div class="hero-sub-banner">
+            <img src="assets/00_orbs_group/hero.png" alt="四元素属性球对比" />
+            <div class="hero-sub-banner-text">
+              <div class="t1">火 / 水 / 风格化电 / 写实电 · 同屏对比矩阵</div>
+              <div class="t2">点击任意作品卡片，支持 0.25× 慢放、逐帧拉杆检视与完整 UE5 发射器拆解</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="gallery">
+      <div class="section-head">
+        <div class="section-title">
+          精选特效独立展示 <span class="en">VFX BREAKDOWN GALLERY</span>
+        </div>
+        <div class="filters" id="filterBar"></div>
+      </div>
+
+      <div class="grid" id="vfxGrid"></div>
+
+      <div class="matrix-box">
+        <img class="matrix-img" src="assets/00_orbs_group/hero.png" alt="四属性球系列横幅" />
+        <div class="matrix-info">
+          <div class="hero-eyebrow" style="font-size:10.5px;">SERIES COMPARISON · 跨风格资产矩阵</div>
+          <h3>元素属性球系列：统一规格与跨风格转译</h3>
+          <p>
+            07–10 号作品展示了同一球形能量体框架下，如何通过材质着色、纹理频率、粒子动态与 3D 气场网格体塑造截然不同的物理质感（烈焰燥热、碧水通透、动漫雷电反差、写实高压等离子），同时保持母材质复用与统一尺度规范。
+          </p>
+          <div class="matrix-pills">
+            <button class="mini-btn" onclick="openInspector('07_orb_fire')">07 烈焰火球</button>
+            <button class="mini-btn" onclick="openInspector('08_orb_water')">08 碧水水球</button>
+            <button class="mini-btn" onclick="openInspector('09_orb_electric_stylized')">09 风格化电球</button>
+            <button class="mini-btn" onclick="openInspector('10_orb_electric_realistic')">10 写实等离子电球</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>Unreal Engine 5 Real-Time VFX Portfolio · 全部序列帧、APNG 动图与技术拆解均采自 UE5 实机工程 <code>FourArcanePowers</code></div>
+    <div style="font-family:var(--mono);">快捷键：Space 播放/暂停 · ←/→ 逐帧步进 · [/] 切换作品 · Esc 关闭</div>
+  </footer>
+
+  <!-- Interactive Breakdown Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal" id="modalContent">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="idx-pill" id="mIndex">01</span>
+          <h2 id="mTitle">作品标题</h2>
+          <span class="card-asset" id="mAsset">Ns_Asset</span>
+        </div>
+        <div class="modal-nav">
+          <button class="icon-btn" id="mPrev" title="上一个作品 ([)">‹</button>
+          <button class="icon-btn" id="mNext" title="下一个作品 (])">›</button>
+          <button class="icon-btn" id="mClose" title="关闭 (Esc)">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="stage-col">
+          <div class="player-stage">
+            <img id="mImg" src="" alt="VFX Frame" />
+            <div class="player-hud">
+              <span class="hud-chip" id="mFrameHud">FRAME 01 / 18</span>
+              <span class="hud-chip" id="mModeHud">PLAYING · 1.0×</span>
+            </div>
+          </div>
+
+          <div class="player-controls">
+            <div class="scrubber-row">
+              <input type="range" id="mScrubber" min="0" max="17" value="0" />
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-group">
+                <button class="mini-btn active" id="mPlayBtn">⏸ 暂停</button>
+                <button class="mini-btn" id="mStepPrev" title="上一帧 (←)">⏮ 上一帧</button>
+                <button class="mini-btn" id="mStepNext" title="下一帧 (→)">下一帧 ⏭</button>
+                <button class="mini-btn" id="mHeroToggle">★ 爆发原图 (1360×765)</button>
+              </div>
+              <div class="ctrl-group" id="speedBtns">
+                <button class="mini-btn" data-speed="0.25">0.25×</button>
+                <button class="mini-btn" data-speed="0.5">0.5×</button>
+                <button class="mini-btn active" data-speed="1">1.0×</button>
+                <button class="mini-btn" data-speed="1.5">1.5×</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="kf-strip" id="mKfStrip"></div>
+        </div>
+
+        <div class="tech-col">
+          <div class="panel">
+            <h4>效果概述与联动方式 <span class="sub" id="mCatSub"></span></h4>
+            <p id="mOverview"></p>
+            <div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.2);font-size:12px;color:#bae6fd;" id="mLinkage"></div>
+          </div>
+
+          <div class="panel">
+            <h4>美术设计与技术亮点 <span class="sub">DESIGN &amp; CRAFT</span></h4>
+            <ul class="hl-list" id="mHighlights"></ul>
+          </div>
+
+          <div class="panel">
+            <h4>Niagara 发射器架构 <span class="sub" id="mEmitterStats"></span></h4>
+            <div class="emitter-grid" id="mEmitters"></div>
+          </div>
+
+          <div class="panel">
+            <h4>材质实例与资产依赖 <span class="sub" id="mAssetPath"></span></h4>
+            <div class="dep-list" id="mDeps"></div>
+            <div class="download-row">
+              <a class="mini-btn" id="mOpenHero" target="_blank">↗ 打开高清静态原图 (PNG)</a>
+              <a class="mini-btn" id="mOpenApng" target="_blank">↗ 打开真彩循环动图 (APNG)</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Showreel Cinema Mode -->
+  <div class="reel-overlay" id="reelOverlay">
+    <div class="reel-stage">
+      <img id="reelImg" src="" alt="Showreel" />
+      <div class="reel-lower">
+        <div>
+          <h3 id="reelTitle">01 · 雷电重击</h3>
+          <p id="reelSub">Ns_雷电 · 13 Emitters · Character Montage Sync</p>
+        </div>
+        <button class="btn" id="closeReelBtn">✕ 退出轮播 (Esc)</button>
+      </div>
+    </div>
+    <div class="reel-bar">
+      <div class="reel-dots" id="reelDots"></div>
+      <div style="font-family:var(--mono);font-size:12px;color:#94a3b8;" id="reelStatus">AUTO SHOWREEL · 1 / 10</div>
+    </div>
+  </div>
+
+  <script src="data/portfolio_data.js"></script>
+  <script>
+    const DATA = window.VFX_PORTFOLIO;
+    const items = DATA.items;
+    let activeCategory = "all";
+    let motionEnabled = true;
+
+    const frameUrl = (id, idx) => `assets/${id}/frames/f_${String(idx).padStart(2, "0")}.jpg`;
+    const heroUrl = (id) => `assets/${id}/hero.png`;
+    const apngUrl = (id) => `assets/${id}/preview.png`;
+
+    // Preload cache for smooth playback
+    const preloadDone = new Set();
+    function preloadItemFrames(item) {
+      if (preloadDone.has(item.id)) return;
+      preloadDone.add(item.id);
+      for (let i = 0; i < item.frameCount; i++) {
+        const img = new Image();
+        img.src = frameUrl(item.id, i);
+      }
+    }
+
+    // Compute real stats
+    const totalEmitters = 13 + 25 + 3 + 15 + 6 + 24 + 9 + 10 + 11 + 13; // exact sum from UE5 summary = 129
+    const gpuEmitters = 5 + 5 + 0 + 2 + 4 + 8 + 0 + 0 + 0 + 0; // exact GPU emitters = 24
+    document.getElementById("heroDesc").textContent = DATA.meta.summary;
+    document.getElementById("heroStats").innerHTML = [
+      { v: "10", l: "独立完整特效" },
+      { v: String(totalEmitters), l: "Niagara 发射器" },
+      { v: "5 种", l: "渲染器类型覆盖" },
+      { v: "60+", l: "自定义材质实例" }
+    ].map(s => `<div class="stat-box"><div class="stat-val">${s.v}</div><div class="stat-lbl">${s.l}</div></div>`).join("");
+
+    // Filters
+    const filterBar = document.getElementById("filterBar");
+    function renderFilters() {
+      filterBar.innerHTML = DATA.categories.map(c => `
+        <button class="filter-pill ${c.id === activeCategory ? "active" : ""}" data-cat="${c.id}">
+          ${c.label}<span class="cnt">${c.count}</span>
+        </button>
+      `).join("");
+      filterBar.querySelectorAll(".filter-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderFilters();
+          renderGrid();
+        });
+      });
+    }
+
+    // Card animation loop (only animates visible cards for 60fps performance)
+    const cardStates = new Map();
+    const visibleCards = new Set();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        const id = e.target.dataset.id;
+        if (e.isIntersecting) {
+          visibleCards.add(id);
+          const item = items.find(x => x.id === id);
+          if (item && motionEnabled) preloadItemFrames(item);
+        } else {
+          visibleCards.delete(id);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    const grid = document.getElementById("vfxGrid");
+    function renderGrid() {
+      cardStates.clear();
+      visibleCards.clear();
+      io.disconnect();
+
+      const filtered = activeCategory === "all" ? items : items.filter(x => x.category === activeCategory);
+      grid.innerHTML = filtered.map(item => {
+        const gpuCount = item.emitters.filter(e => e.sim === "GPU").length;
+        const rends = [...new Set(item.emitters.flatMap(e => e.renderers))].join(" / ");
+        return `
+          <article class="card" data-id="${item.id}" style="--card-accent:${item.accent}">
+            <div class="card-media">
+              <img src="${heroUrl(item.id)}" alt="${item.title}" loading="lazy" />
+              <div class="card-badges-top">
+                <span class="idx-pill">${item.index}</span>
+                <span class="cat-pill">${item.categoryLabel}</span>
+              </div>
+              <span class="card-play-hint">${item.frameCount}F · 逐帧可看</span>
+              <div class="card-progress"><div class="card-progress-bar"></div></div>
+            </div>
+            <div class="card-body">
+              <div class="card-head">
+                <div class="card-title">${item.title}</div>
+                <span class="card-asset">${item.assetName}</span>
+              </div>
+              <p class="card-desc">${item.overview}</p>
+              <div class="card-tags">${item.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+              <div class="card-foot">
+                <span>${item.emitters.length} 组发射器${gpuCount ? ` · 含 GPU` : ""} · ${rends}</span>
+                <span class="card-cta">技术拆解 →</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".card").forEach(el => {
+        const id = el.dataset.id;
+        const item = items.find(x => x.id === id);
+        cardStates.set(id, {
+          item,
+          img: el.querySelector(".card-media img"),
+          bar: el.querySelector(".card-progress-bar"),
+          frame: 0,
+          lastTs: 0
+        });
+        io.observe(el);
+        el.addEventListener("click", () => openInspector(id));
+      });
+    }
+
+    // Global card animation tick
+    function tickCards(ts) {
+      if (motionEnabled && !modalOpen && !reelOpen) {
+        for (const id of visibleCards) {
+          const st = cardStates.get(id);
+          if (!st) continue;
+          const interval = 1000 / st.item.defaultFps;
+          if (ts - st.lastTs >= interval) {
+            st.lastTs = ts;
+            st.frame = (st.frame + 1) % st.item.frameCount;
+            st.img.src = frameUrl(st.item.id, st.frame);
+            st.bar.style.width = `${((st.frame + 1) / st.item.frameCount) * 100}%`;
+          }
+        }
+      }
+      requestAnimationFrame(tickCards);
+    }
+
+    // Motion toggle
+    const toggleBtn = document.getElementById("toggleMotionBtn");
+    toggleBtn.addEventListener("click", () => {
+      motionEnabled = !motionEnabled;
+      toggleBtn.classList.toggle("active", motionEnabled);
+      toggleBtn.innerHTML = motionEnabled ? "<span>●</span> 动态预览：开启" : "<span>○</span> 动态预览：静态封面";
+      if (!motionEnabled) {
+        for (const st of cardStates.values()) {
+          st.img.src = heroUrl(st.item.id);
+          st.bar.style.width = "0%";
+        }
+      } else {
+        for (const id of visibleCards) {
+          const st = cardStates.get(id);
+          if (st) preloadItemFrames(st.item);
+        }
+      }
+    });
+
+    // Inspector Modal Logic
+    let modalOpen = false;
+    let currentItem = null;
+    let mFrame = 0;
+    let mPlaying = true;
+    let mSpeed = 1.0;
+    let mHeroMode = false;
+    let mTimer = null;
+
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const mImg = document.getElementById("mImg");
+    const mScrubber = document.getElementById("mScrubber");
+    const mFrameHud = document.getElementById("mFrameHud");
+    const mModeHud = document.getElementById("mModeHud");
+    const mPlayBtn = document.getElementById("mPlayBtn");
+    const mHeroToggle = document.getElementById("mHeroToggle");
+
+    function renderModalFrame() {
+      if (!currentItem) return;
+      if (mHeroMode) {
+        mImg.src = heroUrl(currentItem.id);
+        mFrameHud.textContent = `HERO STILL · 1360×765 PNG`;
+        mModeHud.textContent = `爆发定格原图`;
+      } else {
+        mImg.src = frameUrl(currentItem.id, mFrame);
+        mScrubber.value = mFrame;
+        mFrameHud.textContent = `FRAME ${String(mFrame + 1).padStart(2, "0")} / ${String(currentItem.frameCount).padStart(2, "0")}`;
+        mModeHud.textContent = mPlaying ? `PLAYING · ${mSpeed}×` : `PAUSED · 逐帧检视`;
+      }
+      document.querySelectorAll("#mKfStrip .kf-thumb").forEach(el => {
+        el.classList.toggle("active", !mHeroMode && Number(el.dataset.frame) === mFrame);
+      });
+    }
+
+    function restartModalTimer() {
+      clearInterval(mTimer);
+      if (!modalOpen || !mPlaying || mHeroMode || !currentItem) return;
+      const ms = Math.max(45, Math.round(1000 / (currentItem.defaultFps * mSpeed)));
+      mTimer = setInterval(() => {
+        mFrame = (mFrame + 1) % currentItem.frameCount;
+        renderModalFrame();
+      }, ms);
+    }
+
+    function openInspector(id) {
+      const item = items.find(x => x.id === id);
+      if (!item) return;
+      preloadItemFrames(item);
+      currentItem = item;
+      modalOpen = true;
+      mFrame = 0;
+      mPlaying = true;
+      mHeroMode = false;
+      mPlayBtn.textContent = "⏸ 暂停";
+      mPlayBtn.classList.add("active");
+      mHeroToggle.classList.remove("active");
+
+      document.getElementById("modalContent").style.setProperty("--modal-accent", item.accent);
+      document.getElementById("mIndex").textContent = item.index;
+      document.getElementById("mTitle").textContent = item.title;
+      document.getElementById("mAsset").textContent = item.assetName;
+      document.getElementById("mCatSub").textContent = item.categoryLabel;
+      document.getElementById("mOverview").textContent = item.overview;
+      document.getElementById("mLinkage").textContent = "联动与场景上下文：" + item.linkage;
+      document.getElementById("mHighlights").innerHTML = item.highlights.map(h => `<li>${h}</li>`).join("");
+      document.getElementById("mEmitterStats").textContent = `${item.emitters.length} 组核心发射器`;
+      document.getElementById("mEmitters").innerHTML = item.emitters.map(e => `
+        <span class="emitter-chip">
+          <span class="sim-badge sim-${e.sim}">${e.sim}</span>
+          <span>${e.name}</span>
+          <span class="rend-badge">${e.renderers.join("+")}</span>
+        </span>
+      `).join("");
+      document.getElementById("mAssetPath").textContent = item.assetPath;
+      document.getElementById("mDeps").innerHTML = [
+        ...item.materials.map(m => `<div>[MAT] ${m}</div>`),
+        ...item.meshesAndOther.map(m => `<div>[EXT] ${m}</div>`)
+      ].join("");
+
+      document.getElementById("mOpenHero").href = heroUrl(item.id);
+      document.getElementById("mOpenApng").href = apngUrl(item.id);
+
+      mScrubber.min = 0;
+      mScrubber.max = item.frameCount - 1;
+      mScrubber.value = 0;
+
+      document.getElementById("mKfStrip").innerHTML = item.keyframes.map(kf => `
+        <div class="kf-thumb" data-frame="${kf.frame}">
+          <img src="${frameUrl(item.id, kf.frame)}" alt="${kf.label}" />
+          <div class="kf-thumb-lbl">${kf.label}<span>F${kf.frame + 1}</span></div>
+        </div>
+      `).join("");
+      document.querySelectorAll("#mKfStrip .kf-thumb").forEach(el => {
+        el.addEventListener("click", () => {
+          mHeroMode = false;
+          mHeroToggle.classList.remove("active");
+          mPlaying = false;
+          mPlayBtn.textContent = "▶ 播放";
+          mPlayBtn.classList.remove("active");
+          mFrame = Number(el.dataset.frame);
+          clearInterval(mTimer);
+          renderModalFrame();
+        });
+      });
+
+      modalBackdrop.classList.add("open");
+      document.body.style.overflow = "hidden";
+      renderModalFrame();
+      restartModalTimer();
+    }
+    window.openInspector = openInspector;
+
+    function closeInspector() {
+      modalOpen = false;
+      clearInterval(mTimer);
+      modalBackdrop.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    document.getElementById("mClose").addEventListener("click", closeInspector);
+    modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeInspector(); });
+    document.getElementById("mPrev").addEventListener("click", () => {
+      const idx = items.findIndex(x => x.id === currentItem.id);
+      openInspector(items[(idx - 1 + items.length) % items.length].id);
+    });
+    document.getElementById("mNext").addEventListener("click", () => {
+      const idx = items.findIndex(x => x.id === currentItem.id);
+      openInspector(items[(idx + 1) % items.length].id);
+    });
+
+    mPlayBtn.addEventListener("click", () => {
+      if (mHeroMode) { mHeroMode = false; mHeroToggle.classList.remove("active"); }
+      mPlaying = !mPlaying;
+      mPlayBtn.textContent = mPlaying ? "⏸ 暂停" : "▶ 播放";
+      mPlayBtn.classList.toggle("active", mPlaying);
+      renderModalFrame();
+      restartModalTimer();
+    });
+    document.getElementById("mStepPrev").addEventListener("click", () => {
+      mHeroMode = false; mHeroToggle.classList.remove("active");
+      mPlaying = false; mPlayBtn.textContent = "▶ 播放"; mPlayBtn.classList.remove("active");
+      clearInterval(mTimer);
+      mFrame = (mFrame - 1 + currentItem.frameCount) % currentItem.frameCount;
+      renderModalFrame();
+    });
+    document.getElementById("mStepNext").addEventListener("click", () => {
+      mHeroMode = false; mHeroToggle.classList.remove("active");
+      mPlaying = false; mPlayBtn.textContent = "▶ 播放"; mPlayBtn.classList.remove("active");
+      clearInterval(mTimer);
+      mFrame = (mFrame + 1) % currentItem.frameCount;
+      renderModalFrame();
+    });
+    mHeroToggle.addEventListener("click", () => {
+      mHeroMode = !mHeroMode;
+      mHeroToggle.classList.toggle("active", mHeroMode);
+      renderModalFrame();
+      restartModalTimer();
+    });
+    mScrubber.addEventListener("input", () => {
+      mHeroMode = false; mHeroToggle.classList.remove("active");
+      mPlaying = false; mPlayBtn.textContent = "▶ 播放"; mPlayBtn.classList.remove("active");
+      clearInterval(mTimer);
+      mFrame = Number(mScrubber.value);
+      renderModalFrame();
+    });
+    document.querySelectorAll("#speedBtns button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        mSpeed = Number(btn.dataset.speed);
+        document.querySelectorAll("#speedBtns button").forEach(b => b.classList.toggle("active", b === btn));
+        renderModalFrame();
+        restartModalTimer();
+      });
+    });
+
+    document.getElementById("heroFeaturedCard").addEventListener("click", () => openInspector("01_lightning_slam"));
+    document.getElementById("openFeaturedBtn").addEventListener("click", () => openInspector("01_lightning_slam"));
+
+    // Showreel Cinema Mode
+    let reelOpen = false;
+    let reelIdx = 0;
+    let reelFrame = 0;
+    let reelLoops = 0;
+    let reelTimer = null;
+    const reelOverlay = document.getElementById("reelOverlay");
+    const reelImg = document.getElementById("reelImg");
+    const reelTitle = document.getElementById("reelTitle");
+    const reelSub = document.getElementById("reelSub");
+    const reelStatus = document.getElementById("reelStatus");
+    const reelDots = document.getElementById("reelDots");
+
+    function startReelAt(idx) {
+      reelIdx = idx;
+      reelFrame = 0;
+      reelLoops = 0;
+      const item = items[reelIdx];
+      preloadItemFrames(item);
+      preloadItemFrames(items[(reelIdx + 1) % items.length]);
+      reelTitle.textContent = `${item.index} · ${item.title}`;
+      reelSub.textContent = `${item.assetName} · ${item.categoryLabel} · ${item.emitters.length} 组发射器`;
+      reelStatus.textContent = `AUTO SHOWREEL · ${reelIdx + 1} / ${items.length}`;
+      reelDots.innerHTML = items.map((it, i) => `
+        <button class="reel-dot ${i === reelIdx ? "active" : ""}" onclick="startReelAt(${i})">${it.index}</button>
+      `).join("");
+      clearInterval(reelTimer);
+      reelImg.src = frameUrl(item.id, 0);
+      reelTimer = setInterval(() => {
+        reelFrame++;
+        if (reelFrame >= item.frameCount) {
+          reelFrame = 0;
+          reelLoops++;
+          if (reelLoops >= 2) {
+            startReelAt((reelIdx + 1) % items.length);
+            return;
+          }
+        }
+        reelImg.src = frameUrl(item.id, reelFrame);
+      }, Math.round(1000 / item.defaultFps));
+    }
+    window.startReelAt = startReelAt;
+
+    document.getElementById("openReelBtn").addEventListener("click", () => {
+      reelOpen = true;
+      reelOverlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+      startReelAt(0);
+    });
+    function closeReel() {
+      reelOpen = false;
+      clearInterval(reelTimer);
+      reelOverlay.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    document.getElementById("closeReelBtn").addEventListener("click", closeReel);
+
+    // Keyboard Shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (reelOpen) {
+        if (e.key === "Escape") closeReel();
+        else if (e.key === "ArrowRight") startReelAt((reelIdx + 1) % items.length);
+        else if (e.key === "ArrowLeft") startReelAt((reelIdx - 1 + items.length) % items.length);
+        return;
+      }
+      if (!modalOpen) return;
+      if (e.key === "Escape") closeInspector();
+      else if (e.key === " ") { e.preventDefault(); mPlayBtn.click(); }
+      else if (e.key === "ArrowLeft") document.getElementById("mStepPrev").click();
+      else if (e.key === "ArrowRight") document.getElementById("mStepNext").click();
+      else if (e.key === "[") document.getElementById("mPrev").click();
+      else if (e.key === "]") document.getElementById("mNext").click();
+    });
+
+    // Init
+    renderFilters();
+    renderGrid();
+    requestAnimationFrame(tickCards);
+  </script>
+</body>
+</html>
